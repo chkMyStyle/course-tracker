@@ -37,17 +37,20 @@ const Course = (() => {
   }
   const unitForms={
     "мг":["мг","мг","мг"],
+    "г":["г","г","г"],
     "мл":["мл","мл","мл"],
     "таблетки":["таблетка","таблетки","таблеток"],
     "капсулы":["капсула","капсулы","капсул"],
-    "капли":["капля","капли","капель"]
+    "капли":["капля","капли","капель"],
+    "мерные ложки":["мерная ложка","мерные ложки","мерных ложек","мерной ложки"]
   };
   const doseUnits=Object.freeze(Object.keys(unitForms));
   function formatDose({amount,unit}) {
     // Only the last two digits matter for Russian integer plurals.
     const n=Number(amount.slice(-2));
     let form=2;
-    if (amount.includes(".")) form=1;
+    // Fractions use the genitive singular, which differs for some adjectives.
+    if (amount.includes(".")) form=unitForms[unit][3] ? 3 : 1;
     else if (n<11 || n>14) {
       if (n%10===1) form=0;
       if (n%10>=2 && n%10<=4) form=1;

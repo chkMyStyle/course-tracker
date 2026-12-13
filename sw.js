@@ -1,5 +1,5 @@
 const prefix="kurs-tracker-static-";
-const cacheName=prefix+"2.2.0";
+const cacheName=prefix+"2.3.0";
 const assets=["./","./index.html","./style.css","./model.js","./sections.css","./sections.js","./app.js","./site.webmanifest","./apple-touch-icon.png","./icons/brand.svg","./icons/icon-192.png","./icons/icon-512.png","./favicon.ico"];
 const urls=new Set(assets.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener("install",event=>{
