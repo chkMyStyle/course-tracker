@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="application-name" content="КУРС">
+  <meta name="apple-mobile-web-app-title" content="КУРС">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>КУРС. Дневник приёмов</title>
+  <link rel="icon" href="./icons/brand.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./model.js"></script>
+  <link rel="manifest" href="./site.webmanifest">
+  <script defer src="./sections.js"></script>
+  <script defer src="./app.js"></script>
+  <link rel="stylesheet" href="./sections.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sport" viewBox="0 0 24 24"><path d="M3 9v6m3-9v12M6 12h12m0-6v12m3-9v6"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5 4.1 13a5.6 5.6 0 0 1 7.9-8 5.6 5.6 0 0 1 7.9 8Z"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C15 6 10 3 6 7a7.8 7.8 0 0 0 11 11c4-4 2-9 3.5-14.5ZM3 21l11-11"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="M14.5 2 4 14h7l-1.5 8L20 10h-7Z"/></symbol>
+    <symbol id="jar" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="4" rx="1.3"/><path d="M7 7v2l-2 2v8q0 2 2 2h10q2 0 2-2v-8l-2-2V7M5 12h14M5 17h14"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
+    <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4m10-4v4M8 14h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="pill" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="1" y="6.5" width="22" height="11" rx="5.5"/><path d="M12 7v10"/></g></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12Z"/><path d="M9 14a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="tablet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 18.5 18.5 5.5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+  </svg>
+  <header><div class="shell row">
+    <div class="brand"><img src="./icons/brand.svg" alt="" width="36" height="36">КУРС<span>.</span></div>
+    <button id="preferences" class="plain"><svg><use href="#settings"/></svg>Настройки</button>
+  </div></header>
+  <main class="shell">
+    <div id="error" role="alert" hidden></div>
+    <section class="panel" id="welcome" hidden>
+      <img src="./icons/brand.svg" width="64" height="64" alt="">
+      <h1>Дневник приёмов</h1>
+      <p>Создайте раздел для своего курса. Добавьте препараты или добавки и отмечайте каждый приём галочкой.</p>
+      <button class="primary" id="begin">Создать раздел</button>
+      <button class="secondary" id="restore">Загрузить из файла</button>
+      <button class="plain" id="installHelp">Как установить на телефон</button>
+    </section>
+    <div id="switcher" hidden>
+      <button id="choose" aria-haspopup="dialog" aria-label="Выбрать раздел">
+        <span class="section-icon"><svg><use href="#jar"/></svg></span>
+        <span class="section-copy"><b id="sectionName"></b><small id="description"></small></span>
+        <svg class="down"><use href="#arrow"/></svg>
+      </button>
+      <button id="newSection" title="Создать раздел" aria-label="Создать раздел"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="row heading" hidden>
+      <div><h1 id="heading">Сегодня</h1><p id="subtitle"></p></div>
+      <div class="row actions">
+        <button class="plain" id="today" hidden>Сегодня</button>
+        <button class="square" id="calendar" aria-label="Выбрать дату"><svg><use href="#cal"/></svg></button>
+      </div>
+    </div>
+    <nav aria-label="Даты недели" hidden>
+      <button id="prev" aria-label="Неделей раньше"><svg><use href="#arrow"/></svg></button>
+      <div id="week"></div>
+      <button id="next" aria-label="Неделей позже"><svg><use href="#arrow"/></svg></button>
+    </nav>
+    <section id="diary" hidden>
+      <div class="row section-title"><h2>Приёмы за день</h2><span id="total" aria-live="polite"></span></div>
+      <div id="cards"></div>
+      <button class="secondary" id="addItem">＋ Добавить позицию</button>
+    </section>
+    <section class="panel" id="empty" hidden>
+      <img src="./icons/brand.svg" width="52" height="52" alt="">
+      <h2>Раздел пока пуст</h2>
+      <p>Добавьте препарат или добавку и укажите, сколько приёмов отмечать за день.</p>
+      <button class="primary" id="first">Добавить позицию</button>
+    </section>
+    <footer><svg><use href="#lock"/></svg>Записи хранятся на этом устройстве</footer>
+    <noscript>Для работы дневника нужен JavaScript.</noscript>
+  </main>
+  <template id="tick">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5.5 5.5L20 6.5"/></svg>
+  </template>
+  <template id="card">
+    <article class="panel med">
+      <div class="row">
+        <div class="info">
+          <div class="badge"><svg><use href="#pill"/></svg></div>
+          <div><h3></h3><p class="last"></p></div>
+        </div>
+        <div class="counter"></div>
+      </div>
+      <p class="note" hidden></p>
+      <div class="row progress-text"><span class="day"></span><span class="until"></span></div>
+      <progress></progress>
+    </article>
+  </template>
+  <dialog id="sheet" aria-labelledby="title">
+    <div class="row modal-title"><h2 id="title"></h2><button id="dismiss" class="plain" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+    <div id="content"></div>
+    <p role="alert" id="warning" hidden></p>
+  </dialog>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p id="toast" role="status" hidden></p>
+</body>
+</html>

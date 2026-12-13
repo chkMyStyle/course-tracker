@@ -1,0 +1,25 @@
+"use strict";
+
+const Sections = (() => {
+  const icons=Object.freeze({
+    jar:"Баночка", pill:"Капсула", tablet:"Таблетка", drop:"Капля", heart:"Сердце",
+    sport:"Гантель", moon:"Луна", sun:"Солнце", leaf:"Лист", bolt:"Молния"
+  });
+  const create=(id,name,description,meds=[],icon="jar")=>({id,name,description,meds,icon});
+  function validateAll(data) {
+    const fail=()=>{throw Error("Проверьте названия и содержимое разделов.")};
+    if(data?.version!==2 || !Array.isArray(data.sections) || !data.sections.length) fail();
+    const ids=new Set();
+    const sections=data.sections.map(s=>{
+      if(!s || typeof s.id!=="string" || !s.id || ids.has(s.id) ||
+         typeof s.name!=="string" || !s.name.trim() || s.name.length>60 ||
+         typeof s.description!=="string" || s.description.length>160) fail();
+      ids.add(s.id);
+      const {meds}=Course.validate({version:1,meds:s.meds});
+      const icon=typeof s.icon==="string" && Object.hasOwn(icons,s.icon)?s.icon:"jar";
+      return create(s.id,s.name.trim(),s.description.trim(),meds,icon);
+    });
+    return {version:2,sections};
+  }
+  return {icons,create,validateAll};
+})();
