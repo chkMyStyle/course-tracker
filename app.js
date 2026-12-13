@@ -123,7 +123,10 @@ function render() {
     const {day,end,active}=courseStatus(m,selected);
     const times=entries(m,selected);
     const done=count(m,selected);
-    find("h3").textContent=m.name;
+    const quickEdit=find(".quick-edit");
+    quickEdit.querySelector("span").textContent=m.name;
+    quickEdit.setAttribute("aria-label","Редактировать «"+m.name+"»");
+    quickEdit.onclick=()=>edit(index,true);
     if (m.dose) message(find(".amount"),Course.formatDose(m.dose)+" за приём");
     message(find(".note"),m.note);
     find(".badge use").setAttribute("href","#"+m.icon);
@@ -290,7 +293,7 @@ function settings() {
   action("Загрузить из файла",()=>$("#file").click());
   if(!standalone()) action("Как установить на телефон",installation);
 }
-function edit(i) {
+function edit(i,fromCard=false) {
   const old=diary.meds[i];
   modal(old?"Изменить позицию":"Новая позиция");
   const form=element("form");
@@ -343,13 +346,17 @@ function edit(i) {
       note:note.value.trim(),icon:old?.icon,log:old?.log||{}};
     const next=structuredClone(diary);
     next.meds[i??next.meds.length]=med;
-    if (save(next)) toast("Позиция сохранена");
+    if (save(next)) {
+      if (fromCard) $("#cards").children[i]?.querySelector(".quick-edit").focus({preventScroll:true});
+      toast("Позиция сохранена");
+    }
   };
-  action("Назад",settings);
+  if (fromCard) action("Отмена",()=>sheet.close());
+  else action("Назад",settings);
   if (old) action("Удалить позицию",()=>{
     modal("Удалить позицию?");
     element("p","«"+old.name+"» и все его отметки будут удалены.");
-    action("Отмена",()=>edit(i));
+    action("Отмена",()=>edit(i,fromCard));
     action("Удалить с отметками",()=>{
       const next=structuredClone(diary);
       next.meds.splice(i,1);
