@@ -1,9 +1,18 @@
 const prefix="kurs-tracker-static-";
-const cacheName=prefix+"2.3.0";
+const version="2.3.1";
+const cacheName=prefix+version;
 const assets=["./","./index.html","./style.css","./model.js","./sections.css","./sections.js","./app.js","./site.webmanifest","./apple-touch-icon.png","./icons/brand.svg","./icons/icon-192.png","./icons/icon-512.png","./favicon.ico"];
 const urls=new Set(assets.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener("install",event=>{
-  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets.map(file=>new Request(file,{cache:"reload"})))));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(cacheName);
+    await cache.addAll(assets.map(file=>new Request(file,{cache:"reload"})));
+    // Activate only after the entire offline app is available. Leave open forms intact.
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("message",event=>{
+  if(event.data==="get-version") event.source?.postMessage({type:"kurs-version",version});
 });
 self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
@@ -14,9 +23,12 @@ self.addEventListener("activate",event=>{
   })());
 });
 self.addEventListener("fetch",event=>{
-  if (event.request.method!=="GET" || !urls.has(event.request.url)) return;
+  if (event.request.method!=="GET") return;
+  const url=new URL(event.request.url);
+  if(url.searchParams.get("v")===version) url.searchParams.delete("v");
+  if(!urls.has(url.href)) return;
   event.respondWith((async()=>{
     const cache=await caches.open(cacheName);
-    return (await cache.match(event.request)) || fetch(event.request);
+    return (await cache.match(url.href)) || fetch(event.request);
   })());
 });

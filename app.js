@@ -448,5 +448,21 @@ setInterval(()=>{if (today!==localDate(new Date())) refresh()},10000);
 
 refresh();
 if ("serviceWorker" in navigator && location.protocol!=="file:") {
-  navigator.serviceWorker.register("./sw.js").catch(()=>toast("Для следующего запуска может понадобиться интернет"));
+  const workers=navigator.serviceWorker;
+  const script=document.querySelector('script[src^="./app.js"]');
+  const pageVersion=new URL(script.src).searchParams.get("v");
+  const checkVersion=()=>workers.controller?.postMessage("get-version");
+  workers.addEventListener("message",event=>{
+    if(event.source===workers.controller && event.data?.type==="kurs-version") {
+      $("#applyUpdate").hidden=event.data.version===pageVersion;
+    }
+  });
+  $("#applyUpdate").onclick=()=>location.replace(new URL("./",location.href));
+  workers.addEventListener("controllerchange",checkVersion);
+  workers.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
+    checkVersion();
+    document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden && navigator.onLine) registration.update().catch(()=>{});
+    });
+  }).catch(()=>toast("Для следующего запуска может понадобиться интернет"));
 }

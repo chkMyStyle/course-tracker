@@ -82,6 +82,7 @@ h3 {font-weight:730;letter-spacing:-.025em;font-size:22px;overflow-wrap:anywhere
 .counter small {font-size:11px;margin-top:3px;color:var(--muted)}
 .complete .last {color:#14735a;font-weight:650}
 .primary {color:#201f1f;background:var(--orange)}
+#applyUpdate {width:100%;margin-top:12px}
 .progress-text {font-size:14px;margin:17px 0 8px;color:var(--muted)}
 .day {font-weight:650;color:#414954}
 progress {display:block;width:100%;height:6px;border:0;border-radius:6px;background:#edf0f3;appearance:none;overflow:hidden;color:var(--fill)}
