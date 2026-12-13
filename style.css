@@ -28,6 +28,11 @@ header .row {min-height:66px}
 .brand {font-size:22px;letter-spacing:-1px;font-weight:850}
 .brand img {margin-right:9px}
 .brand span {color:#db5219}
+.header-tools {display:flex;align-items:center;gap:12px}
+.creator-name {border-left:1px solid #a9b0b8;padding-left:20px;font-size:20px;line-height:30px;letter-spacing:-.025em;font-weight:800}
+.youtube {display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #dde0e4;border-radius:9px}
+.youtube svg {width:25px;height:25px;stroke:none}
+.youtube:hover {background:#f1f2f4;border-color:#a9b0b8}
 .plain {font-size:15px;padding-inline:8px}
 .heading {margin:25px 0 17px}
 h1 {font-size:clamp(32px,5vw,40px);line-height:1.13;letter-spacing:-.05em;font-weight:800}
@@ -63,6 +68,7 @@ h2 {font-size:21px;letter-spacing:-.035em}
 .badge svg {width:28px;height:28px}
 h3 {font-weight:730;letter-spacing:-.025em;font-size:22px;overflow-wrap:anywhere}
 .last {margin-top:3px;font-size:14px;overflow-wrap:anywhere}
+.amount {margin-top:3px;font-size:15px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
 .note {margin-top:12px;padding-left:10px;border-left:3px solid var(--fill);font-size:15px;color:#414954;white-space:pre-wrap;overflow-wrap:anywhere}
 .counter {flex:none;gap:9px}
 .many>.row:first-child {flex-wrap:wrap}
@@ -98,6 +104,16 @@ dialog::backdrop {background:#171c2680}
 label {font-weight:600;font-size:14px}
 input,textarea {display:block;width:100%;max-width:100%;min-width:0;margin-top:5px;padding:10px;border:1px solid #bec3ca;background:#fff;font-size:16px;font-weight:450;appearance:none}
 textarea {resize:vertical;line-height:1.4}
+.dose-row {display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:5px}
+.dose-row input {margin:0}
+.units {display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:#edf0f3}
+.units label {display:grid;position:relative;cursor:pointer}
+.units input {position:absolute;inset:0;height:100%;min-height:0;opacity:0;cursor:pointer}
+.units span {display:grid;place-items:center;font-size:16px;border-radius:9px;color:var(--muted)}
+.units input:checked+span {background:var(--ink);color:#fff}
+.units input:focus-visible+span {outline:3px solid #b4491b;outline-offset:2px}
+#dose-error:not(:empty) {margin-top:6px;color:#a12c12;font-size:14px}
+#dose-value[aria-invalid=true] {border-color:#a12c12}
 .primary,.secondary,.danger,.edit {padding:12px 16px;min-height:47px}
 .secondary,.edit {background:#f1f2f4}
 .edit {justify-content:space-between;text-align:left;overflow-wrap:anywhere}
@@ -114,6 +130,11 @@ textarea {resize:vertical;line-height:1.4}
   header .row {min-height:58px}
   .brand {font-size:20px}
   .brand img {width:32px;height:32px}
+  .header-tools {gap:7px}
+  #preferences {width:44px}
+  #preferences span {display:none}
+  .creator-name {padding-left:12px;font-size:16px;line-height:24px}
+  .amount {font-size:14px}
   .heading {margin:18px 2px 13px}
   .plain {font-size:14px;padding-inline:4px}
   #subtitle {font-size:14px}
@@ -138,6 +159,9 @@ textarea {resize:vertical;line-height:1.4}
   footer {margin:16px 0;font-size:12px}
 }
 @media(max-width:370px) {
+  header .row,.header-tools {gap:4px}
+  .creator-name {padding-left:7px;font-size:15px}
+  .dose-row {grid-template-columns:minmax(0,1fr) 100px}
   .badge {display:none}
   .panel {padding:14px 11px}
   #subtitle {font-size:12px}

@@ -40,7 +40,16 @@
   </svg>
   <header><div class="shell row">
     <div class="brand"><img src="./icons/brand.svg" alt="" width="36" height="36">КУРС<span>.</span></div>
-    <button id="preferences" class="plain"><svg><use href="#settings"/></svg>Настройки</button>
+    <div class="header-tools">
+      <button id="preferences" class="plain" aria-label="Настройки" title="Настройки"><svg aria-hidden="true"><use href="#settings"/></svg><span>Настройки</span></button>
+      <span class="creator-name">safonov.fit</span>
+      <a class="youtube" href="https://www.youtube.com/@safonov_fit" target="_blank" rel="noopener noreferrer" aria-label="safonov.fit на YouTube (откроется в новой вкладке)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="4" width="22" height="16" rx="5" fill="#D51D20"/>
+          <path d="m10 8.5 6 3.5-6 3.5z" fill="#FFF"/>
+        </svg>
+      </a>
+    </div>
   </div></header>
   <main class="shell">
     <div id="error" role="alert" hidden></div>
@@ -94,7 +103,7 @@
       <div class="row">
         <div class="info">
           <div class="badge"><svg><use href="#pill"/></svg></div>
-          <div><h3></h3><p class="last"></p></div>
+          <div><h3></h3><p class="amount" hidden></p><p class="last"></p></div>
         </div>
         <div class="counter"></div>
       </div>

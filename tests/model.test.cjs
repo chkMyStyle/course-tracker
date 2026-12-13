@@ -4,6 +4,31 @@ const {toggle,totals,status,validate,shift}=require("../model.js");
 const start="2000-02-28";
 const item=()=>({name:"Тест",start,days:2,goal:2,log:{}});
 
+test("Старые копии хранят отметки без дозировки",()=>{
+  const m=item();
+  m.log[start]=[false,"08:05"];
+  const [saved]=validate({version:1,meds:[m]}).meds;
+  assert.equal(saved.dose,null);
+  assert.deepEqual(saved.log,m.log);
+});
+
+test("Десятичная запятая и точка без округления и смены единиц",()=>{
+  for (const unit of ["мг","мл"]) {
+    for (const amount of [" 0,025 ",".025","0.0250"]) {
+      const original={version:1,meds:[{...item(),dose:{amount,unit}}]};
+      const copy=validate(JSON.parse(JSON.stringify(validate(original))));
+      assert.deepEqual(copy.meds[0].dose,{amount:"0.025",unit});
+    }
+  }
+});
+
+test("Нельзя загрузить неверное число или неизвестную единицу",()=>{
+  for (const amount of ["0","0,0","-1","5,2.3","1e2","1 000","2мг",null]) {
+    assert.throws(()=>validate({version:1,meds:[{...item(),dose:{amount,unit:"мг"}}]}));
+  }
+  assert.throws(()=>validate({version:1,meds:[{...item(),dose:{amount:"5",unit:"г"}}]}));
+});
+
 test("Курс включает первый и последний день",()=>{
   const m=item();
   assert.equal(status(m,start).day,1);

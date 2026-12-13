@@ -124,6 +124,7 @@ function render() {
     const times=entries(m,selected);
     const done=count(m,selected);
     find("h3").textContent=m.name;
+    if (m.dose) message(find(".amount"),m.dose.amount.replace(".",",")+" "+m.dose.unit+" за приём");
     message(find(".note"),m.note);
     find(".badge use").setAttribute("href","#"+m.icon);
     const group=find(".counter");
@@ -288,7 +289,6 @@ function settings() {
   if (diary) action("Сохранить копию",download);
   action("Загрузить из файла",()=>$("#file").click());
   if(!standalone()) action("Как установить на телефон",installation);
-  element("p","КУРС · 2.0");
 }
 function edit(i) {
   const old=diary.meds[i];
@@ -296,6 +296,30 @@ function edit(i) {
   const form=element("form");
   const name=field(form,"Название","text",old?.name||"",{maxLength:60,autocomplete:"off",placeholder:"Препарат или добавка"});
   const goal=field(form,"Приёмов в день","number",old?.goal||1,{min:1,max:12,inputMode:"numeric"});
+  const doseGroup=element("div","",form);
+  doseGroup.className="dose-field";
+  const doseLabel=element("label","Дозировка на один приём (необязательно)",doseGroup);
+  doseLabel.htmlFor="dose-value";
+  const row=element("div","",doseGroup);
+  row.className="dose-row";
+  const amount=element("input","",row);
+  Object.assign(amount,{id:"dose-value",type:"text",inputMode:"decimal",autocomplete:"off",placeholder:"Количество",
+    value:old?.dose?.amount.replace(".",",")||""});
+  const units=element("div","",row);
+  units.className="units";
+  units.setAttribute("role","group");
+  units.setAttribute("aria-label","Единица измерения");
+  for (const unit of ["мг","мл"]) {
+    const label=element("label","",units);
+    const radio=element("input","",label);
+    Object.assign(radio,{type:"radio",name:"doseUnit",value:unit,checked:unit===(old?.dose?.unit||"мг")});
+    element("span",unit,label);
+  }
+  const doseError=element("div","",doseGroup);
+  doseError.id="dose-error";
+  doseError.setAttribute("role","alert");
+  amount.setAttribute("aria-describedby",doseError.id);
+  amount.oninput=()=>{amount.removeAttribute("aria-invalid");doseError.textContent=""};
   const note=element("textarea","",element("label","Комментарий (необязательно)",form));
   Object.assign(note,{value:old?.note||"",rows:2,maxLength:500,placeholder:"Как и когда принимать",autocomplete:"off",spellcheck:false});
   const start=field(form,"Первый день","date",old?.start||selected,{min:"1900-01-01",max:"2199-12-31"});
@@ -311,7 +335,16 @@ function edit(i) {
   form.onsubmit=e=>{
     e.preventDefault();
     if (!name.value.trim()) return message($("#warning"),"Введите название.");
-    const med={name:name.value.trim(),start:start.value,days:Number(days.value),goal:Number(goal.value),
+    let dose=null;
+    try {
+      if (amount.value.trim()) dose=Course.normalizeDose({amount:amount.value,unit:form.elements.namedItem("doseUnit").value});
+    } catch(error) {
+      doseError.textContent=error.message;
+      amount.setAttribute("aria-invalid","true");
+      amount.focus();
+      return;
+    }
+    const med={name:name.value.trim(),start:start.value,days:Number(days.value),goal:Number(goal.value),dose,
       note:note.value.trim(),icon:old?.icon,log:old?.log||{}};
     const next=structuredClone(diary);
     next.meds[i??next.meds.length]=med;

@@ -35,6 +35,19 @@ const Course = (() => {
     else delete med.log[date];
     return true;
   }
+  // Keep the decimal as text to avoid rounding or converting the selected unit.
+  function normalizeDose(dose) {
+    if (dose==null) return null;
+    const amount=typeof dose.amount==="string" ? dose.amount.trim().replace(",",".") : "";
+    if (!["мг","мл"].includes(dose.unit) || amount.length+(amount.startsWith(".")?1:0)>24 ||
+        !/^(?:\d+|\d*\.\d+)$/.test(amount) || !/[1-9]/.test(amount)) {
+      throw Error("Введите положительное число для дозировки или оставьте поле пустым.");
+    }
+    const [whole,decimal]=amount.split(".");
+    const integer=whole.replace(/^0+/,"")||"0";
+    const fraction=decimal?.replace(/0+$/,"");
+    return {amount:fraction?integer+"."+fraction:integer, unit:dose.unit};
+  }
   function validate(data) {
     const fail = () => { throw Error("Проверьте формат файла, даты и длительность курсов."); };
     if (!data || data.version!==1 || !Array.isArray(data.meds)) fail();
@@ -55,10 +68,10 @@ const Course = (() => {
       const name=m.name.trim();
       const note=m.note??"";
       if (typeof note!=="string" || note.length>500) fail();
-      return {name, start:m.start, days:m.days, goal:m.goal, icon, note:note.trim(), log};
+      return {name, start:m.start, days:m.days, goal:m.goal, icon, note:note.trim(), dose:normalizeDose(m.dose), log};
     });
     return {version:1, meds};
   }
-  return {localDate, localTime, shift, validDate, status, entries, count, totals, toggle, validate};
+  return {localDate, localTime, shift, validDate, status, entries, count, totals, toggle, normalizeDose, validate};
 })();
 if (typeof module !== "undefined") module.exports=Course;
