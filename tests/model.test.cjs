@@ -1,8 +1,22 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {toggle,totals,status,validate,shift}=require("../model.js");
+const {toggle,totals,status,validate,shift,formatDose}=require("../model.js");
 const start="2000-02-28";
 const item=()=>({name:"Тест",start,days:2,goal:2,log:{}});
+
+test("Единицы дозировки сохраняются и согласуются с числом",()=>{
+  for (const [unit,amount,word] of [
+    ["таблетки","1","таблетка"],["таблетки","2","таблетки"],["таблетки","11","таблеток"],
+    ["таблетки","0,5","таблетки"],["капсулы","21","капсула"],["капсулы","4","капсулы"],
+    ["капсулы","14","капсул"],["капли","1","капля"],["капли","22","капли"],
+    ["капли","15","капель"],["капли","112","капель"],["мг","2","мг"],["мл","2,5","мл"]
+  ]) {
+    const data=validate({version:1,meds:[{...item(),dose:{amount,unit}}]});
+    const {dose}=validate(JSON.parse(JSON.stringify(data))).meds[0];
+    assert.equal(dose.unit,unit);
+    assert.equal(formatDose(dose),amount+"\u00a0"+word);
+  }
+});
 
 test("Старые копии хранят отметки без дозировки",()=>{
   const m=item();

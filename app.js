@@ -124,7 +124,7 @@ function render() {
     const times=entries(m,selected);
     const done=count(m,selected);
     find("h3").textContent=m.name;
-    if (m.dose) message(find(".amount"),m.dose.amount.replace(".",",")+" "+m.dose.unit+" за приём");
+    if (m.dose) message(find(".amount"),Course.formatDose(m.dose)+" за приём");
     message(find(".note"),m.note);
     find(".badge use").setAttribute("href","#"+m.icon);
     const group=find(".counter");
@@ -305,16 +305,11 @@ function edit(i) {
   const amount=element("input","",row);
   Object.assign(amount,{id:"dose-value",type:"text",inputMode:"decimal",autocomplete:"off",placeholder:"Количество",
     value:old?.dose?.amount.replace(".",",")||""});
-  const units=element("div","",row);
-  units.className="units";
-  units.setAttribute("role","group");
+  const units=element("select","",row);
+  units.name="doseUnit";
   units.setAttribute("aria-label","Единица измерения");
-  for (const unit of ["мг","мл"]) {
-    const label=element("label","",units);
-    const radio=element("input","",label);
-    Object.assign(radio,{type:"radio",name:"doseUnit",value:unit,checked:unit===(old?.dose?.unit||"мг")});
-    element("span",unit,label);
-  }
+  for (const unit of Course.doseUnits) units.add(new Option(unit,unit));
+  units.value=old?.dose?.unit||"мг";
   const doseError=element("div","",doseGroup);
   doseError.id="dose-error";
   doseError.setAttribute("role","alert");
@@ -337,7 +332,7 @@ function edit(i) {
     if (!name.value.trim()) return message($("#warning"),"Введите название.");
     let dose=null;
     try {
-      if (amount.value.trim()) dose=Course.normalizeDose({amount:amount.value,unit:form.elements.namedItem("doseUnit").value});
+      if (amount.value.trim()) dose=Course.normalizeDose({amount:amount.value,unit:units.value});
     } catch(error) {
       doseError.textContent=error.message;
       amount.setAttribute("aria-invalid","true");

@@ -35,11 +35,30 @@ const Course = (() => {
     else delete med.log[date];
     return true;
   }
+  const unitForms={
+    "мг":["мг","мг","мг"],
+    "мл":["мл","мл","мл"],
+    "таблетки":["таблетка","таблетки","таблеток"],
+    "капсулы":["капсула","капсулы","капсул"],
+    "капли":["капля","капли","капель"]
+  };
+  const doseUnits=Object.freeze(Object.keys(unitForms));
+  function formatDose({amount,unit}) {
+    // Only the last two digits matter for Russian integer plurals.
+    const n=Number(amount.slice(-2));
+    let form=2;
+    if (amount.includes(".")) form=1;
+    else if (n<11 || n>14) {
+      if (n%10===1) form=0;
+      if (n%10>=2 && n%10<=4) form=1;
+    }
+    return amount.replace(".",",")+"\u00a0"+unitForms[unit][form];
+  }
   // Keep the decimal as text to avoid rounding or converting the selected unit.
   function normalizeDose(dose) {
     if (dose==null) return null;
     const amount=typeof dose.amount==="string" ? dose.amount.trim().replace(",",".") : "";
-    if (!["мг","мл"].includes(dose.unit) || amount.length+(amount.startsWith(".")?1:0)>24 ||
+    if (!doseUnits.includes(dose.unit) || amount.length+(amount.startsWith(".")?1:0)>24 ||
         !/^(?:\d+|\d*\.\d+)$/.test(amount) || !/[1-9]/.test(amount)) {
       throw Error("Введите положительное число для дозировки или оставьте поле пустым.");
     }
@@ -72,6 +91,6 @@ const Course = (() => {
     });
     return {version:1, meds};
   }
-  return {localDate, localTime, shift, validDate, status, entries, count, totals, toggle, normalizeDose, validate};
+  return {localDate, localTime, shift, validDate, status, entries, count, totals, toggle, doseUnits, formatDose, normalizeDose, validate};
 })();
 if (typeof module !== "undefined") module.exports=Course;

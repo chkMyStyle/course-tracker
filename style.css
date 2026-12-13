@@ -104,14 +104,9 @@ dialog::backdrop {background:#171c2680}
 label {font-weight:600;font-size:14px}
 input,textarea {display:block;width:100%;max-width:100%;min-width:0;margin-top:5px;padding:10px;border:1px solid #bec3ca;background:#fff;font-size:16px;font-weight:450;appearance:none}
 textarea {resize:vertical;line-height:1.4}
-.dose-row {display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:5px}
+.dose-row {display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;margin-top:5px}
 .dose-row input {margin:0}
-.units {display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:#edf0f3}
-.units label {display:grid;position:relative;cursor:pointer}
-.units input {position:absolute;inset:0;height:100%;min-height:0;opacity:0;cursor:pointer}
-.units span {display:grid;place-items:center;font-size:16px;border-radius:9px;color:var(--muted)}
-.units input:checked+span {background:var(--ink);color:#fff}
-.units input:focus-visible+span {outline:3px solid #b4491b;outline-offset:2px}
+.dose-row select {font:inherit;font-size:16px;font-weight:600;color:var(--ink);min-height:44px;width:100%;min-width:0;cursor:pointer;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#f1f2f4}
 #dose-error:not(:empty) {margin-top:6px;color:#a12c12;font-size:14px}
 #dose-value[aria-invalid=true] {border-color:#a12c12}
 .primary,.secondary,.danger,.edit {padding:12px 16px;min-height:47px}
@@ -161,7 +156,8 @@ textarea {resize:vertical;line-height:1.4}
 @media(max-width:370px) {
   header .row,.header-tools {gap:4px}
   .creator-name {padding-left:7px;font-size:15px}
-  .dose-row {grid-template-columns:minmax(0,1fr) 100px}
+  .dose-row {grid-template-columns:minmax(0,1fr) 115px}
+  .dose-row select {padding:0 5px}
   .badge {display:none}
   .panel {padding:14px 11px}
   #subtitle {font-size:12px}
