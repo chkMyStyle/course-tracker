@@ -9,7 +9,10 @@ function showSection(id){
   current=id;
   diary=activeSection(book);
   current=diary?.id;
-  try { localStorage.setItem(activeKey,current); } catch {}
+  try {
+    if (diary) localStorage.setItem(activeKey,current);
+    else localStorage.removeItem(activeKey);
+  } catch {}
   sheet.close();
   render();
 }
@@ -53,13 +56,14 @@ function save(data) {
 }
 function saveBook(data,id) {
   try {
-    const next=Sections.validateAll(data);
+    const next=Sections.validateAll(data,{allowEmpty:true});
     if (localStorage.getItem(key)!==snapshot) {
       refresh();
       throw Error("Дневник изменился в другом окне. Проверьте отметки.");
     }
-    const value=JSON.stringify(next);
-    localStorage.setItem(key,value);
+    const value=next.sections.length?JSON.stringify(next):null;
+    if (value===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,value);
     snapshot=value;
     book=next;
     message($("#error"),"");
@@ -79,6 +83,7 @@ function render() {
   $("#switcher").hidden=$(".heading").hidden=$("nav").hidden=!diary;
   $("#preferences").disabled=false;
   if (!diary) {
+    selected=today;
     $("#empty").hidden=$("#diary").hidden=true;
     $("#cards").replaceChildren();
     return;
@@ -228,6 +233,7 @@ function sectionPicker(){
     btn.setAttribute("aria-pressed",String(s.id===current));
     if(s.id===current) btn.append($("#tick").content.cloneNode(true));
   }
+  action("Изменить текущий раздел",()=>sectionForm(diary));
   action("＋ Создать раздел",()=>sectionForm(),"primary");
 }
 function sectionForm(old){
@@ -264,14 +270,15 @@ function sectionForm(old){
     if(!old) next.sections.push(section);
     if(saveBook(next,section.id)) toast(old?"Раздел обновлён":"Раздел создан");
   };
-  if(old && book.sections.length>1) action("Удалить раздел",()=>{
+  if(old) action("Удалить раздел",()=>{
     modal("Удалить раздел?");
-    element("p","Раздел «"+old.name+"», его позиции и все отметки будут удалены. Остальные разделы сохранятся.");
-    action("Отмена",()=>sectionForm(old));
-    action("Удалить с отметками",()=>{
-      const next=structuredClone(book);
-      next.sections=next.sections.filter(s=>s.id!==old.id);
-      saveBook(next,next.sections[0].id);
+    const empty=old.meds.length===0;
+    element("p",empty?"Пустой раздел «"+old.name+"» будет удалён.":"Раздел «"+old.name+"», все его позиции и отметки будут удалены.");
+    element("p",book.sections.length===1?"Это последний раздел. Вы вернётесь на начальный экран.":"Остальные разделы сохранятся.");
+    action("Отмена",()=>sectionForm(old)).focus();
+    action(empty?"Удалить":"Удалить с отметками",()=>{
+      const sections=book.sections.filter(s=>s.id!==old.id);
+      if(saveBook({...book,sections},sections[0]?.id)) toast("Раздел удалён");
     },"danger");
   },"danger");
 }

@@ -6,9 +6,9 @@ const Sections = (() => {
     sport:"Гантель", moon:"Луна", sun:"Солнце", leaf:"Лист", bolt:"Молния"
   });
   const create=(id,name,description,meds=[],icon="jar")=>({id,name,description,meds,icon});
-  function validateAll(data) {
+  function validateAll(data,{allowEmpty=false}={}) {
     const fail=()=>{throw Error("Проверьте названия и содержимое разделов.")};
-    if(data?.version!==2 || !Array.isArray(data.sections) || !data.sections.length) fail();
+    if(data?.version!==2 || !Array.isArray(data.sections) || (!allowEmpty && !data.sections.length)) fail();
     const ids=new Set();
     const sections=data.sections.map(s=>{
       if(!s || typeof s.id!=="string" || !s.id || ids.has(s.id) ||
