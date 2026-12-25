@@ -234,6 +234,7 @@ function sectionPicker(){
     if(s.id===current) btn.append($("#tick").content.cloneNode(true));
   }
   action("Изменить текущий раздел",()=>sectionForm(diary));
+  action("Сохранить раздел в файл",()=>exportSection(diary,sectionPicker));
   action("＋ Создать раздел",()=>sectionForm(),"primary");
   action("Загрузить из файла",chooseFile);
 }
@@ -289,6 +290,7 @@ function settings() {
   if (diary) {
     element("h3",diary.name);
     action("Изменить раздел",()=>sectionForm(diary));
+    action("Сохранить раздел в файл",()=>exportSection(diary,settings));
   }
   action("Создать раздел",()=>sectionForm());
   if (diary) {
@@ -298,7 +300,7 @@ function settings() {
   }
   element("h3","Мои данные");
   element("p","Данные хранятся в этом браузере. Перед очисткой данных сайта или сменой устройства сохраните копию. Файл содержит все разделы и отметки.");
-  if (diary) action("Сохранить копию",download);
+  if (diary) action("Сохранить все разделы",()=>download(book,"kurs-sections-"+today+".json"));
   action("Загрузить из файла",chooseFile);
   if(diary) action("Восстановить с заменой",()=>$("#backupFile").click());
   if(!standalone()) action("Как установить на телефон",installation);
@@ -374,10 +376,26 @@ function edit(i,fromCard=false) {
     },"danger");
   },"danger");
 }
-function download() {
+function exportSection(section,back) {
+  modal("Сохранить раздел в файл");
+  element("h3",section.name);
+  element("p","В файл попадёт только этот раздел. Перед отправкой проверьте описание, даты курса и комментарии. Они сохранятся в обоих вариантах.");
+  function saveSection(withHistory){
+    const copy=structuredClone(section);
+    copy.id=crypto.randomUUID();
+    if(!withHistory) for(const med of copy.meds) med.log={};
+    const name=copy.name.replace(/[\\/:*?"<>|\x00-\x1f]/g,"_");
+    const suffix=withHistory?"с-отметками":"без-отметок";
+    download({version:2,sections:[copy]},"kurs-"+name+"-"+suffix+"-"+today+".json");
+  }
+  action("Сохранить без отметок",()=>saveSection(false),"primary");
+  action("Сохранить с отметками",()=>saveSection(true));
+  action("Назад",back);
+}
+function download(data,filename) {
   const link=document.createElement("a");
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(book,null,2)],{type:"application/json"}));
-  link.download="kurs-sections-"+today+".json";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  link.download=filename;
   sheet.append(link);
   link.click();
   link.remove();
