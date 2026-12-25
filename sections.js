@@ -21,5 +21,19 @@ const Sections = (() => {
     });
     return {version:2,sections};
   }
-  return {icons,create,validateAll};
+  function append(book,incoming) {
+    const names=new Set(book.sections.map(s=>s.name.toLowerCase()));
+    const added=incoming.map(section=>{
+      let name=section.name;
+      for(let i=2;names.has(name.toLowerCase());i++){
+        const suffix=" ("+i+")";
+        const stem=section.name.slice(0,60-suffix.length).replace(/[\uD800-\uDBFF]$/,"").trimEnd();
+        name=stem+suffix;
+      }
+      names.add(name.toLowerCase());
+      return {...section,id:crypto.randomUUID(),name};
+    });
+    return {...book,sections:[...book.sections,...added]};
+  }
+  return {icons,create,validateAll,append};
 })();

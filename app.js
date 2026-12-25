@@ -235,6 +235,7 @@ function sectionPicker(){
   }
   action("Изменить текущий раздел",()=>sectionForm(diary));
   action("＋ Создать раздел",()=>sectionForm(),"primary");
+  action("Загрузить из файла",chooseFile);
 }
 function sectionForm(old){
   modal(old?"Изменить раздел":"Новый раздел");
@@ -270,6 +271,7 @@ function sectionForm(old){
     if(!old) next.sections.push(section);
     if(saveBook(next,section.id)) toast(old?"Раздел обновлён":"Раздел создан");
   };
+  if(!old) action("Загрузить из файла",chooseFile);
   if(old) action("Удалить раздел",()=>{
     modal("Удалить раздел?");
     const empty=old.meds.length===0;
@@ -297,7 +299,8 @@ function settings() {
   element("h3","Мои данные");
   element("p","Данные хранятся в этом браузере. Перед очисткой данных сайта или сменой устройства сохраните копию. Файл содержит все разделы и отметки.");
   if (diary) action("Сохранить копию",download);
-  action("Загрузить из файла",()=>$("#file").click());
+  action("Загрузить из файла",chooseFile);
+  if(diary) action("Восстановить с заменой",()=>$("#backupFile").click());
   if(!standalone()) action("Как установить на телефон",installation);
 }
 function edit(i,fromCard=false) {
@@ -380,36 +383,42 @@ function download() {
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
-$("#file").onchange=async e=>{
+function chooseFile(){ $("#file").click(); }
+$("#file").onchange=e=>importFile(e,false);
+$("#backupFile").onchange=e=>importFile(e,true);
+async function importFile(e,replace){
   const file=e.target.files[0];
   e.target.value="";
   if (!file) return;
-  modal("Загрузить дневник");
+  const before=snapshot;
+  modal(replace?"Восстановить с заменой?":"Загрузить из файла");
   try {
     if (file.size>10000000) throw Error();
     const raw=JSON.parse(await file.text());
+    if(!sheet.open || before!==snapshot) return;
     const single=raw.version===1;
-    const next=single?validate(raw):Sections.validateAll(raw);
-    const sections=single?[next]:next.sections;
+    const sections=single?[Sections.create(crypto.randomUUID(),"Мой курс","",validate(raw).meds)]:Sections.validateAll(raw).sections;
     if(sections.some(s=>s.meds.some(m=>Object.keys(m.log).some(date=>date>today)))) throw Error();
-    if(!diary) element("p","Загрузить дневник из файла?");
-    else element("p",single?"Копия старой версии. Будут заменены только позиции и отметки раздела «"+diary.name+"».":"Все разделы будут заменены разделами из файла.");
-    element("p",(single?next.meds:next.sections).map(m=>m.name).join(", "));
-    action("Отмена",()=>sheet.close());
-    action(!diary?"Загрузить":single?"Заменить данные раздела":"Заменить все разделы",()=>{
-      let ok;
-      if(!single) ok=saveBook(next,next.sections[0].id);
-      else if(diary) ok=save({...diary,meds:next.meds});
-      else {
-        const section=Sections.create(crypto.randomUUID(),"Мой курс","",next.meds);
-        ok=saveBook({version:2,sections:[section]},section.id);
+    if(diary && !replace){
+      const next=Sections.append(book,sections);
+      if(saveBook(next,next.sections[book.sections.length].id)){
+        select(today);
+        toast("Добавлено разделов: "+sections.length);
       }
+      return;
+    }
+    if(!diary) element("p","Загрузить дневник из файла?");
+    else element("p",single?"Будут заменены только позиции и отметки раздела «"+diary.name+"».":"Все текущие разделы и отметки будут заменены данными из файла. Отменить замену нельзя.");
+    element("p",(single?sections[0].meds:sections).map(m=>m.name).join(", "));
+    action("Отмена",()=>sheet.close()).focus();
+    action(!diary?"Загрузить":single?"Заменить данные раздела":"Заменить все разделы",()=>{
+      const ok=single && diary ? save({...diary,meds:sections[0].meds}) : saveBook({version:2,sections},sections[0].id);
       if(ok) select(today);
-    },"primary");
+    },diary?"danger":"primary");
   } catch {
     message($("#warning"),"Не удалось прочитать копию дневника. Проверьте файл и даты. Текущие записи сохранены.");
   }
-};
+}
 function refresh() {
   const date=localDate(new Date());
   const rollover=today!==date;
@@ -445,7 +454,7 @@ window.addEventListener("appinstalled",()=>{installEvent=null;$("#installHelp").
 $("#installHelp").hidden=standalone();
 $("#installHelp").onclick=installation;
 $("#begin").onclick=()=>sectionForm();
-$("#restore").onclick=()=>$("#file").click();
+$("#restore").onclick=chooseFile;
 $("#dismiss").onclick=()=>sheet.close();
 $("#preferences").onclick=settings;
 $("#choose").onclick=sectionPicker;
