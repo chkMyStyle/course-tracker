@@ -502,8 +502,14 @@ if ("serviceWorker" in navigator && location.protocol!=="file:") {
   workers.addEventListener("controllerchange",checkVersion);
   workers.register("./sw.js",{updateViaCache:"none"}).then(registration=>{
     checkVersion();
+    const checkForUpdate=()=>{
+      if(navigator.onLine) registration.update().catch(()=>{});
+    };
+    checkForUpdate();
     document.addEventListener("visibilitychange",()=>{
-      if(!document.hidden && navigator.onLine) registration.update().catch(()=>{});
+      if(!document.hidden) checkForUpdate();
     });
+    window.addEventListener("pageshow",event=>{if(event.persisted) checkForUpdate();});
+    window.addEventListener("online",checkForUpdate);
   }).catch(()=>toast("Для следующего запуска может понадобиться интернет"));
 }
