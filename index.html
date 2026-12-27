@@ -10,18 +10,20 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>КУРС. Дневник приёмов</title>
-  <link rel="icon" href="./favicon.ico?v=2.6.2" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
-  <link rel="icon" href="./icons/icon-32.png?v=2.6.2" type="image/png" sizes="32x32">
-  <link rel="icon" href="./icons/icon-48.png?v=2.6.2" type="image/png" sizes="48x48">
-  <link rel="icon" href="./icons/icon-96.png?v=2.6.2" type="image/png" sizes="96x96">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.6.2" sizes="180x180">
+  <link rel="icon" href="./favicon.ico?v=2.6.3" sizes="16x16 32x32 48x48 64x64 128x128 256x256">
+  <link rel="icon" href="./icons/icon-32.png?v=2.6.3" type="image/png" sizes="32x32">
+  <link rel="icon" href="./icons/icon-48.png?v=2.6.3" type="image/png" sizes="48x48">
+  <link rel="icon" href="./icons/icon-96.png?v=2.6.3" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2.6.3" sizes="180x180">
 
-  <link rel="stylesheet" href="./style.css?v=2.6.2">
-  <script defer src="./model.js?v=2.6.2"></script>
+  <link rel="stylesheet" href="./style.css?v=2.6.3">
+  <script defer src="./model.js?v=2.6.3"></script>
   <link rel="manifest" href="./site.webmanifest">
-  <script defer src="./sections.js?v=2.6.2"></script>
-  <script defer src="./app.js?v=2.6.2"></script>
+  <script defer src="./sections.js?v=2.6.3"></script>
+  <script defer src="./app.js?v=2.6.3"></script>
   <link rel="stylesheet" href="./sections.css">
+  <link rel="stylesheet" href="./tools-menu.css">
+  <script src="./tools-menu.js" defer></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,17 +43,30 @@
     <symbol id="tablet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 18.5 18.5 5.5"/></symbol>
     <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
   </svg>
-  <header><div class="shell row">
+  <header><div class="shell row tools-header-row">
     <div class="brand"><img src="./icons/brand.svg" alt="" width="36" height="36">КУРС<span>.</span></div>
-    <div class="header-tools">
-      <button id="preferences" class="plain" aria-label="Настройки" title="Настройки"><svg aria-hidden="true"><use href="#settings"/></svg><span>Настройки</span></button>
-      <span class="creator-name">safonov.fit</span>
-      <a class="youtube" href="https://www.youtube.com/@safonov_fit" target="_blank" rel="noopener noreferrer" aria-label="safonov.fit на YouTube (откроется в новой вкладке)">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="1" y="4" width="22" height="16" rx="5" fill="#D51D20"/>
-          <path d="m10 8.5 6 3.5-6 3.5z" fill="#FFF"/>
-        </svg>
-      </a>
+    <div class="tools-header-actions">
+      <div class="tools-nav" role="navigation" aria-label="Другие инструменты">
+        <details class="tools-menu">
+          <summary>Инструменты</summary>
+          <div class="tools-menu__links">
+            <a href="../workout-builder/"><strong>СИЛА</strong><span>Конструктор тренировок</span></a>
+            <a href="../calorie-calculator/"><strong>БАЛАНС</strong><span>Калькулятор калорий и БЖУ</span></a>
+            <a href="../body-fat-calculator/"><strong>СОСТАВ</strong><span>Калькулятор процента жира</span></a>
+            <a href="../workout-tracker/"><strong>ПОДХОД</strong><span>Дневник тренировок</span></a>
+          </div>
+        </details>
+      </div>
+      <div class="header-tools">
+        <button id="preferences" class="plain" aria-label="Настройки" title="Настройки"><svg aria-hidden="true"><use href="#settings"/></svg><span>Настройки</span></button>
+        <span class="creator-name">safonov.fit</span>
+        <a class="youtube" href="https://www.youtube.com/@safonov_fit" target="_blank" rel="noopener noreferrer" aria-label="safonov.fit на YouTube (откроется в новой вкладке)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="1" y="4" width="22" height="16" rx="5" fill="#D51D20"/>
+            <path d="m10 8.5 6 3.5-6 3.5z" fill="#FFF"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </div></header>
   <main class="shell">

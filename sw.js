@@ -1,7 +1,7 @@
 const prefix="kurs-tracker-static-";
-const version="2.6.2";
+const version="2.6.3";
 const cacheName=prefix+version;
-const assets=["./","./index.html","./style.css","./model.js","./sections.css","./sections.js","./app.js","./site.webmanifest","./apple-touch-icon.png","./icons/brand.svg","./icons/icon-32.png","./icons/icon-48.png","./icons/icon-96.png","./icons/icon-192.png","./icons/icon-512.png","./favicon.ico"];
+const assets=["tools-menu.css","tools-menu.js","./","./index.html","./style.css","./model.js","./sections.css","./sections.js","./app.js","./site.webmanifest","./apple-touch-icon.png","./icons/brand.svg","./icons/icon-32.png","./icons/icon-48.png","./icons/icon-96.png","./icons/icon-192.png","./icons/icon-512.png","./favicon.ico"];
 const urls=new Set(assets.map(file=>new URL(file,self.registration.scope).href));
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
